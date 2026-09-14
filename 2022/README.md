@@ -31,6 +31,10 @@ To execute an individual day:
     - Set your current working directory to `<aoc>/2022`;
     - Enter `scala <day>/day<day>.scala`.
 
+To execute individual typescript files:
+    - Set your cwd to `<aoc>/2022`
+    - Enter `npx tsx <day>/<file>.ts`
+
 ## 3 Stats
 The following section covers statistics from Advent of Code 2022. Unless specified, time durations will generally exclude the loading of files from storage, although given my usage of data pipelining this is not always easy to measure separately.
 
