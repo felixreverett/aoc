@@ -6,22 +6,15 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
-
-func Map[T, V any](ts []T, fn func(T) V) []V {
-	result := make([]V, len(ts))
-	for i, t := range ts {
-		result[i] = fn(t)
-	}
-	return result
-}
 
 type kv struct {
 	Key   string
 	Value int
 }
 
-func partA() int {
+func dayone(isPartA bool) int {
 
 	input, err := os.ReadFile("01/input.txt")
 
@@ -32,11 +25,6 @@ func partA() int {
 	stringedInput := string(input)
 	trimmedInput := strings.ReplaceAll(stringedInput, "\r", "")
 	splitInput := strings.Split(trimmedInput, "\n")
-	/*mappedInput := Map(splitInput, func(str string) int {
-		value, _ := strconv.Atoi(str)
-		return value
-	})*/
-
 	counts := make(map[string]int)
 
 	for _, id := range splitInput {
@@ -49,10 +37,16 @@ func partA() int {
 		pairs = append(pairs, kv{Key: key, Value: value})
 	}
 
-	// Sort descending in-situ
-	slices.SortFunc(pairs, func(a, b kv) int {
-		return b.Value - a.Value
-	})
+	// Sort in-situ
+	if isPartA {
+		slices.SortFunc(pairs, func(a, b kv) int {
+			return b.Value - a.Value
+		})
+	} else {
+		slices.SortFunc(pairs, func(a, b kv) int {
+			return a.Value - b.Value
+		})
+	}
 
 	firstThree := pairs[:3]
 
@@ -66,5 +60,16 @@ func partA() int {
 }
 
 func main() {
-	fmt.Println(partA())
+	start_1 := time.Now()
+	day1_1 := dayone(true)
+	stop_1 := time.Since(start_1)
+
+	start_2 := time.Now()
+	day1_2 := dayone(false)
+	stop_2 := time.Since(start_2)
+
+	fmt.Printf(
+		"Advent Of Code 2026 Day 1 Solutions\n"+
+			"Part One: %d (%s)\n"+
+			"Part Two: %d (%s)\n", day1_1, stop_1, day1_2, stop_2)
 }
