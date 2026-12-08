@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -25,7 +26,7 @@ type instruction struct {
 }
 
 func switchInstruction(microwaveNumber int, i instruction) int {
-	fmt.Printf("> Taking number: %d with instruction %d\n", microwaveNumber, i.Button)
+	//fmt.Printf("> Taking number: %d with instruction %d\n", microwaveNumber, i.Button)
 	switch i.Button {
 	case APP:
 		microwaveNumber, _ = strconv.Atoi(strconv.Itoa(microwaveNumber) + strconv.Itoa(i.First))
@@ -43,7 +44,7 @@ func switchInstruction(microwaveNumber int, i instruction) int {
 	default:
 		break
 	}
-	fmt.Printf("> Returning number: %d\n", microwaveNumber)
+	//fmt.Printf("> Returning number: %d\n", microwaveNumber)
 	return microwaveNumber
 }
 
@@ -121,6 +122,47 @@ func part1(instructions []instruction) int {
 	return sum
 }
 
+func part2(instructions []instruction) int {
+
+	// ============================================================
+	// Prebuild an array that can hold every possible value from
+	// 0 to 9999. Every time we consider a new number, we'll check
+	// if it's in the values list first before appending it to the
+	// processing queue.
+	// ============================================================
+	values := make([]bool, 10_000)
+
+	// Make the processing queue and add the first value (0)
+	processingQueue := []int{}
+	processingQueue = append(processingQueue, 0)
+
+	// Process every possible button press per value in the queue.
+	// If the resultant value exceeds 9999, discard it.
+	for len(processingQueue) > 0 {
+
+		currentVal := processingQueue[0]
+		processingQueue = processingQueue[1:]
+		values[currentVal] = true
+
+		for _, i := range instructions {
+			newVal := switchInstruction(currentVal, i)
+			if newVal < 10000 && !values[newVal] {
+				processingQueue = append(processingQueue, newVal)
+			}
+		}
+	}
+
+	total := 0
+
+	for i, val := range values {
+		if val {
+			total += i
+		}
+	}
+
+	return total
+}
+
 func main() {
 	rawInput, err := os.ReadFile("05/input.txt")
 	if err != nil {
@@ -130,10 +172,16 @@ func main() {
 	splitInput := strings.Split(cleanedInput, " ")
 	instructionSet := formatInput(splitInput)
 
-	for _, i := range instructionSet {
-		fmt.Printf("Reading instruction %d: %d and %d\n", i.Button, i.First, i.Second)
-	}
-
+	start_1 := time.Now()
 	day5_1 := part1(instructionSet)
-	fmt.Printf("Day 5 Part 1 solution: %d", day5_1)
+	stop_1 := time.Since(start_1)
+
+	start_2 := time.Now()
+	day5_2 := part2(instructionSet)
+	stop_2 := time.Since(start_2)
+
+	fmt.Printf(
+		"Advent of Code 2026 Day 2 Solutions\n"+
+			"Part One: %d (%s)\n"+
+			"Part Two: %d (%s)\n", day5_1, stop_1, day5_2, stop_2)
 }
