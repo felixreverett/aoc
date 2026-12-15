@@ -15,6 +15,16 @@ type Light struct {
 	depth          int
 }
 
+type Coords struct {
+	row int
+	col int
+}
+
+type CoordLight struct {
+	light  Light
+	coords Coords
+}
+
 // ============================================================
 //
 //	 fn part1()
@@ -77,6 +87,53 @@ func part1(grid map[int]Light) int {
 	}
 
 	return bestId
+}
+
+// ============================================================
+// fn part2()
+// Start at any of the 4 corners and set one coordinate to 0,0
+// Only one of its connected Lights will have 3 neighbours and
+// not 4. Set that neighbour to 0,1, then that neighbour will
+// only have 1 uncoordinated neighbour with 3 connections, so
+// can repeat until I get to next corner.
+// Next corner I can get to, start going down instead: n,1...
+// Once I'm back to first corner, what next?
+// Turn right again (1,1) and only choose the neighbour which
+// already has a Light with given coordinates.
+// Keep walking until I get to the centre.
+//
+// Alternatively, I can find any first corner, use that same
+// logic to walk across the first row, then go back to that
+// first corner to start the second row
+// ============================================================
+func part2(grid map[int]Light) int {
+
+	coordinatesMap := make(map[int]Coords)
+
+	var queue []int
+
+	// Find any corner light, then break
+	for val, light := range grid {
+		if len(light.connections) < 3 {
+			queue = append(queue, val)
+			break
+		}
+	}
+
+	currCoords := Coords{row: 0, col: 0}
+
+	// Populate the first row
+	for len(queue) > 0 {
+		nextObj := queue[0]
+		queue = queue[1:]
+		coordinatesMap[nextObj] = currCoords
+
+		for _, val := range grid[nextObj].connections {
+
+		}
+	}
+
+	return 0
 }
 
 func ensureLight(grid map[int]Light, id int) {
