@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -120,14 +122,30 @@ func part2(grid map[int]Light) int {
 		}
 	}
 
+	fmt.Printf("Queue contains %d items\n", len(queue)) // debug
+
 	currCoords := Coords{row: 0, col: 0}
 
-	// Populate the first row
+	// Treat the first corner Light separately
+	firstCorner := queue[0]
+	queue = queue[1:]
+	coordinatesMap[firstCorner] = currCoords
+	currCoords.col++
+
+	// Get the first Light's two connections. One will start the top row,
+	// the other will start the next row
+	firstCornerChildren := slices.Collect(maps.Keys(grid[firstCorner].connections))
+	child1 := firstCornerChildren[0]
+	child2 := firstCornerChildren[1]
+	queue = append(queue, child1)
+
+	// Populate the first row into the coordinatesMap
 	for len(queue) > 0 {
 		nextObj := queue[0]
 		queue = queue[1:]
 		coordinatesMap[nextObj] = currCoords
 
+		// Find the Light that is not in coordinatesMap and has <4 neighbours
 		for _, val := range grid[nextObj].connections {
 
 		}
@@ -209,6 +227,11 @@ func main() {
 	day6_1 := part1(grid)
 	stop_1 := time.Since(start_1)
 
+	start_2 := time.Now()
+	day6_2 := part2(grid)
+	stop_2 := time.Since(start_2)
+
 	fmt.Printf("Advent of Code 2026 Day 5 Solutions\n"+
-		"Part One: %d (%s)\n", day6_1, stop_1)
+		"Part One: %d (%s)\n"+
+		"Part Two: %d (%s)\n", day6_1, stop_1, day6_2, stop_2)
 }
